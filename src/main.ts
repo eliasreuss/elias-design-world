@@ -4,6 +4,7 @@ import { wanderingFeet } from './footsteps';
 import { Interactions } from './interact/interactions';
 import { Character } from './player/character';
 import { Customize } from './customize/customize';
+import { Records } from './records/records';
 import { loadLook, outfitOf } from './customize/look';
 import { Player } from './player/controls';
 import { PathGuide } from './player/pathGuide';
@@ -178,7 +179,20 @@ async function start(): Promise<void> {
 
   const pathGuide = new PathGuide(player, world);
   pathGuide.attach(scene);
-  const interactions = new Interactions(world, player, camera, canvas);
+  // the records sheet takes the world's keyboard the same way dressing does
+  const records = new Records(
+    {
+      toggled: (open) => {
+        player.setActive(playing && !open);
+        interactions.active = playing && !open;
+        hero.inert = open;
+        hero.classList.toggle('listening', open);
+        if (!open) canvas.focus({ preventScroll: true });
+      },
+    },
+    calm,
+  );
+  const interactions = new Interactions(world, player, camera, canvas, { records: () => records.show() });
   const fx = new PrintFx(renderer, scene, camera);
   const customize = new Customize(
     lib,
@@ -324,7 +338,7 @@ async function start(): Promise<void> {
   window.addEventListener(
     'keydown',
     (e) => {
-      if (e.code === 'Escape' && playing && !interactions.overlayOpen && !customize.isOpen) setMode(false);
+      if (e.code === 'Escape' && playing && !interactions.overlayOpen && !customize.isOpen && !records.isOpen) setMode(false);
     },
     true,
   );

@@ -1,5 +1,7 @@
 @import '@fontsource-variable/besley/wght.css';
 @import '@fontsource-variable/hanken-grotesk/wght.css';
+/* real italics for emphasis in running text, not a slanted roman */
+@import '@fontsource-variable/hanken-grotesk/wght-italic.css';
 
 :root {
   /* colour: one off-white sheet from edge to edge, warm black type, and one main colour borrowed from the front door */
@@ -626,6 +628,34 @@ kbd {
   visibility: visible;
 }
 
+/* there is more to hear: a small arrow and the key that brings the next line, tucked in the card's far corner */
+.speech-more {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.35rem -0.3rem -0.3rem 0;
+  color: var(--ink-soft);
+}
+
+.speech-arrow {
+  display: block;
+  width: 0.625rem;
+  height: 0.625rem;
+}
+
+/* the world's E prompt, in miniature */
+.speech-key {
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0.25rem;
+  background: var(--ink);
+  color: var(--ground);
+  font: 700 0.625rem / 1 var(--text);
+}
+
 /* a label that rides beside the pointer while it is over the world, saying what a click will do */
 #chip {
   position: fixed;
@@ -663,6 +693,7 @@ kbd {
 /* no keyboard, no keys to show; no pointer, nothing to ride beside */
 @media (pointer: coarse) {
   #prompt.on,
+  .speech-key,
   #chip,
   .avatar-label,
   .leave kbd,
@@ -904,6 +935,17 @@ kbd {
   #prompt.on {
     animation: pop var(--quick) var(--ease-out);
   }
+
+  /* the arrow nods down, slowly, like a page waiting to be turned */
+  #speech.on .speech-arrow {
+    animation: nod 1.1s var(--ease-in-out) 400ms infinite;
+  }
+}
+
+@keyframes nod {
+  50% {
+    transform: translateY(2px);
+  }
 }
 
 @keyframes word {
@@ -1132,7 +1174,8 @@ kbd {
 
 /* -------------------------------------------------------------- customize */
 
-#customize {
+#customize,
+#records {
   position: fixed;
   inset: 0;
   z-index: 10;
@@ -1148,21 +1191,24 @@ kbd {
     visibility 0s linear var(--quick);
 }
 
-#customize.open {
+#customize.open,
+#records.open {
   opacity: 1;
   visibility: visible;
   transition-duration: var(--enter), 0s;
   transition-delay: 0s;
 }
 
-#customize-close {
+#customize-close,
+#records-close {
   position: absolute;
   top: var(--edge-top);
   right: var(--gutter);
 }
 
 /* while dressing, the world's own way out steps aside for the sheet's, once the sheet has faded in over it */
-.hero[data-mode='play'].dressing .leave {
+.hero[data-mode='play'].dressing .leave,
+.hero[data-mode='play'].listening .leave {
   visibility: hidden;
   transition: visibility 0s linear var(--enter);
 }
@@ -1481,7 +1527,8 @@ kbd {
     border-radius: 0.9rem;
   }
 
-  #customize-panel {
+  #customize-panel,
+  #records-panel {
     --pad: 1.25rem;
     border-radius: var(--radius);
   }
@@ -1528,11 +1575,13 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #customize-panel {
+  #customize-panel,
+  #records-panel {
     transform: none;
   }
 
   #customize-panel,
+  #records-panel,
   .avatar img,
   .avatar-face,
   .avatar-label,
@@ -1559,5 +1608,374 @@ kbd {
 
   .avatar:hover img {
     transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------- records */
+
+/* the same sheet as dressing: one card on the dimmed world, grown from the middle */
+#records-panel {
+  --pad: clamp(1.25rem, min(3vw, 4vh), 2.5rem);
+  width: min(70rem, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--pad);
+  border-radius: calc(var(--radius) * 1.6);
+  background: var(--ground);
+  box-shadow: 0 30px 70px -28px rgb(28 25 21 / 0.55);
+  opacity: 0;
+  transform: scale(0.94);
+  transition:
+    opacity var(--quick) var(--ease-out),
+    transform var(--quick) var(--ease-out);
+}
+
+#records.open #records-panel {
+  opacity: 1;
+  transform: none;
+  transition-duration: var(--enter), 340ms;
+}
+
+/* the words take a reading measure; the crate takes everything else */
+.records-body {
+  display: grid;
+  grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
+  gap: var(--pad);
+}
+
+/* ---- the liner column: what is on, who made it, a few words, and the aside waiting at the foot.
+   One size for every record's title and artist; records.ts sets a title smaller only if it would
+   otherwise take a third line */
+.liner {
+  --title: clamp(1.75rem, 1.25rem + 1.1vw, 2.125rem);
+  --title-leading: 1.08;
+  --artist: clamp(1.1875rem, 0.95rem + 0.5vw, 1.375rem);
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(24rem, 62vh, 38rem);
+  margin: 0;
+  padding: clamp(1.5rem, 3.6vh, 2.25rem) clamp(1.5rem, 2.4vw, 2.25rem);
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+
+.liner :where(p, h2, hgroup) {
+  margin: 0;
+}
+
+/* the column's header, the same for every record, kept well clear of the title */
+.liner-status {
+  font-family: var(--display);
+  font-size: 1.1875rem;
+  font-weight: 420;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+
+.liner-head {
+  margin-top: clamp(2rem, 6.5vh, 3.75rem);
+}
+
+/* the opening quote hangs in the margin, so every line of the title starts on the same edge as the words below.
+   A word too long for the column breaks with a hyphen rather than running out of it */
+.liner-title {
+  font-family: var(--display);
+  font-size: var(--title);
+  font-weight: 620;
+  line-height: var(--title-leading);
+  letter-spacing: -0.026em;
+  text-indent: -0.42em;
+  text-wrap: balance;
+  hyphens: manual;
+  overflow-wrap: break-word;
+}
+
+.liner-artist {
+  margin-top: 0.45em;
+  font-family: var(--display);
+  font-size: var(--artist);
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+/* each word of the title and artist turns on its own, about a point well below its line (records.ts deals them) */
+.liner .word {
+  display: inline-block;
+  /* a word is its own little block, and would otherwise take the title's hanging indent inside itself */
+  text-indent: 0;
+  transform-origin: 50% 320%;
+}
+
+/* uncovered left to right by a soft edge; at rest the mask is all ink, so nothing is hidden */
+.liner-text {
+  mask-image: linear-gradient(90deg, #000 40%, transparent 60%);
+  mask-size: 250% 100%;
+  mask-position: 0% 0;
+  mask-repeat: no-repeat;
+  margin-top: clamp(1.5rem, 4.5vh, 2.5rem);
+  max-width: 40ch;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* a record whose words are still to come says so quietly: they step back */
+.liner[data-placeholder] .liner-text {
+  color: var(--ink-soft);
+}
+
+/* pinned to the foot whatever the record above it says; a long one pushes it down rather than under */
+.liner-note {
+  margin-top: auto;
+  padding-top: var(--s6);
+  max-width: 40ch;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.liner ::selection {
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+/* ---- the crate: a little light where the records lie, the same corner the figure stands in */
+.crate {
+  /* records.ts sets these from the stage's size */
+  --size: 18rem;
+  --top: 6rem;
+  --pivot: 23rem;
+  /* the sheet's own off-white, with a little light where the records lie: the same corner the figure stands in */
+  --crate-shade: 28 25 21;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(58% 52% at 50% 56%, rgb(255 253 247 / 0.95), rgb(255 253 247 / 0) 75%),
+    var(--ground);
+  touch-action: manipulation;
+}
+
+/* the same hairline edge as the column beside it */
+.crate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+  pointer-events: none;
+}
+
+/* one sleeve: records.ts turns it about a point well below the pile, and that turn is the whole of the fan */
+.sleeve {
+  position: absolute;
+  left: calc(50% - var(--size) / 2);
+  top: var(--top);
+  width: var(--size);
+  height: var(--size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  transform-origin: 50% calc(50% + var(--pivot));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sleeve[aria-current] {
+  cursor: default;
+}
+
+.sleeve:focus-visible {
+  outline: none;
+}
+
+/* the size and the lift live here, apart from the turn: each is its own property, so none animates over another */
+.sleeve-face {
+  position: absolute;
+  inset: 0;
+  perspective: 1600px;
+  translate: 0 0;
+  transition: translate 320ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* reached for: drawn up out of the fan along its own axis, the way a sleeve comes up out of a crate */
+.sleeve-face[data-lift] {
+  translate: 0 calc(var(--size) * -0.075);
+}
+
+.sleeve-tilt,
+.sleeve-turn {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.sleeve-tilt {
+  transition: transform 260ms var(--ease-out);
+}
+
+/* picked: it turns over once on its way to the front */
+.sleeve-turn {
+  transition: transform 860ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.sleeve-side {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  border-radius: calc(var(--size) * 0.022);
+  background: var(--c);
+  backface-visibility: hidden;
+  /* three shadows: a tight contact line, a near shade, and a long soft fall */
+  box-shadow:
+    0 1px 1.5px rgb(var(--crate-shade) / 0.4),
+    0 calc(var(--size) * 0.025) calc(var(--size) * 0.05) calc(var(--size) * -0.005) rgb(var(--crate-shade) / 0.42),
+    0 calc(var(--size) * 0.12) calc(var(--size) * 0.2) calc(var(--size) * -0.04) rgb(var(--crate-shade) / 0.62);
+}
+
+.sleeve-side[data-back] {
+  transform: rotateY(180deg);
+}
+
+.sleeve:focus-visible .sleeve-side {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.sleeve-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* the stand-in cover, set in proportion to the sleeve whatever size it is drawn at */
+.cover-no {
+  position: absolute;
+  top: 6.5cqw;
+  left: 6.5cqw;
+  font-size: 4.6cqw;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: rgb(28 25 21 / 0.62);
+}
+
+.cover-foot {
+  position: absolute;
+  left: 6.5cqw;
+  right: 6.5cqw;
+  bottom: 6cqw;
+  display: grid;
+  gap: 1cqw;
+  text-align: left;
+  color: rgb(28 25 21 / 0.82);
+}
+
+.cover-title {
+  font-family: var(--display);
+  font-size: 13cqw;
+  font-weight: 500;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.cover-artist {
+  font-size: 4.2cqw;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* in the middle, where only the sleeve in front shows it: a fanned one shows nothing but its number */
+.cover-soon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 4.2cqw;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: rgb(28 25 21 / 0.45);
+}
+
+/* the record itself, tucked in its sleeve; it rises out of the one in front once that sleeve has landed */
+.sleeve-disc {
+  position: absolute;
+  left: 4%;
+  top: 4%;
+  width: 92%;
+  height: 92%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--ground) 0 1.4%, transparent 1.6%),
+    radial-gradient(circle, var(--c) 0 16%, #121110 16.6% 17.4%, transparent 17.8%),
+    conic-gradient(from 20deg, rgb(255 255 255 / 0) 0deg, rgb(255 255 255 / 0.13) 40deg, rgb(255 255 255 / 0) 90deg, rgb(255 255 255 / 0) 180deg, rgb(255 255 255 / 0.1) 220deg, rgb(255 255 255 / 0) 270deg),
+    repeating-radial-gradient(circle, #1d1b19 0 1px, #292623 1px 3px);
+  /* a rim of light round its edge, so black vinyl still reads against the burgundy */
+  box-shadow:
+    inset 0 0 0 1px rgb(255 235 225 / 0.14),
+    inset 0 calc(var(--size) * 0.012) calc(var(--size) * 0.02) rgb(255 235 225 / 0.1),
+    0 10px 24px -12px rgb(var(--crate-shade) / 0.7);
+  opacity: 0;
+  translate: 0 0;
+  transition:
+    translate 240ms var(--ease-out),
+    opacity 120ms linear 120ms;
+}
+
+.sleeve[aria-current] .sleeve-disc {
+  opacity: 1;
+  translate: 0 calc(var(--size) * -0.25);
+  transition:
+    translate 620ms var(--ease-out) 560ms,
+    opacity 0s linear 560ms;
+}
+
+@media (max-width: 55.99rem) {
+  .records-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* the crate first, so the record you pick and its words stay in one view as you scroll */
+  .crate {
+    order: -1;
+    height: clamp(17rem, 44svh, 24rem);
+  }
+
+  .liner {
+    min-height: 0;
+    padding: 1.5rem;
+  }
+
+  .liner-head {
+    margin-top: var(--s5);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #records.open .liner,
+  #records.open .crate {
+    animation: settle 440ms var(--ease-out) calc(70ms + var(--i) * 40ms) backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sleeve-face,
+  .sleeve-tilt,
+  .sleeve-turn,
+  .sleeve-disc,
+  .sleeve[aria-current] .sleeve-disc {
+    transition: opacity var(--quick) linear;
   }
 }

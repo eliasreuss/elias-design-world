@@ -232,6 +232,28 @@
       </div>
     </div>
 
+    <!-- the records on the terrace: what is said about the one in front on the left, the crate fanned out on the right -->
+    <div id="records" role="dialog" aria-modal="true" aria-label="Records" inert>
+      <button class="button quiet close" id="records-close" type="button">Back to world <kbd>Esc</kbd></button>
+      <div id="records-panel">
+        <div class="records-body">
+          <article class="liner" id="liner" style="--i: 0">
+            <!-- the header and the aside stay put; only the record's own words change, and only they are announced -->
+            <p class="liner-status">Current rotation</p>
+            <div class="liner-now" aria-live="polite">
+              <hgroup class="liner-head">
+                <h2 class="liner-title" id="liner-title"></h2>
+                <p class="liner-artist" id="liner-artist"></p>
+              </hgroup>
+              <p class="liner-text" id="liner-text"></p>
+            </div>
+            <p class="liner-note" id="liner-note"></p>
+          </article>
+          <!-- records.ts deals the sleeves in here -->
+          <div class="crate" id="crate" role="group" aria-label="Records, pick one to bring it to the front" style="--i: 1"></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

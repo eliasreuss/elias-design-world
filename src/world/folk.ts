@@ -56,7 +56,8 @@ export function person(plot: Plot, who: Person): Character {
     use: ({ player, say }) => {
       listening = true;
       if (!who.seated) figure.face(player.position.x - here.x, player.position.z - here.z);
-      say(here.clone().setY(2.15), who.lines[next++ % who.lines.length]);
+      const i = next++ % who.lines.length;
+      say(here.clone().setY(2.15), who.lines[i], i + 1 < who.lines.length);
     },
   });
   return figure;
@@ -165,7 +166,8 @@ export function stroller(plot: Plot, who: Stroller): Character {
       listening = true;
       stopped = true;
       figure.face(player.position.x - here.x, player.position.z - here.z);
-      say(here.clone().setY(2.15), who.lines[line++ % who.lines.length]);
+      const i = line++ % who.lines.length;
+      say(here.clone().setY(2.15), who.lines[i], i + 1 < who.lines.length);
     },
   });
   return figure;
@@ -280,7 +282,10 @@ export function housecat(plot: Plot, who: HouseCat): THREE.Group {
     radius: 1.3,
     target: group,
     label: () => who.label,
-    use: ({ say }) => say(here.clone().setY(0.85), who.lines[line++ % who.lines.length]),
+    use: ({ say }) => {
+      const i = line++ % who.lines.length;
+      say(here.clone().setY(0.85), who.lines[i], i + 1 < who.lines.length);
+    },
   });
   return group;
 }

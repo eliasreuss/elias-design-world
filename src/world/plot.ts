@@ -22,10 +22,12 @@ export interface Panel {
 export interface Ui {
   player: Player;
   open: (panel: Panel) => void;
-  /** A line of speech, floating over `from` until the visitor walks off. */
-  say: (from: THREE.Vector3, text: string) => void;
+  /** A line of speech, floating over `from` until the visitor walks off. With `more`, it says there is another line to hear. */
+  say: (from: THREE.Vector3, text: string, more?: boolean) => void;
   /** Hold the visitor where they are and offer arrows pinned over `from`; one must be picked. */
   choose: (from: THREE.Vector3, prompt: string, options: Choice[]) => void;
+  /** Open the record crate's sheet. */
+  records: () => void;
 }
 
 /** One way to go from a `Ui.choose`: an arrow button, also bound to that arrow key. */

@@ -471,17 +471,43 @@ function roof(plot: Plot, terrace: number): void {
 
   // the rest of the collection, in a crate beside it
   const CRATE = { x: -2.42, z: 0.36 };
+  const crated = new THREE.Group();
+  root.add(crated);
   const records = crate(0.52, 0.3, 0.46, palette.wood);
   records.position.set(CRATE.x, Y, CRATE.z);
-  root.add(records);
+  crated.add(records);
   const sleeves = [palette.blue, palette.paper, palette.red, palette.yellow, palette.leaf, palette.road, palette.wallCut, palette.plaster];
   sleeves.forEach((color, i) => {
     const sleeve = box(0.42, 0.42, 0.022, color, { line: 1 });
     sleeve.position.set(CRATE.x + (((i * 5) % 3) - 1) * 0.008, Y + 0.05, CRATE.z - 0.17 + i * 0.048);
     sleeve.rotation.x = (((i * 7) % 5) - 2) * 0.035;
-    root.add(sleeve);
+    crated.add(sleeve);
   });
   solid(terrace, CRATE.x - 0.26, CRATE.x + 0.26, CRATE.z - 0.23, CRATE.z + 0.23);
+
+  // either one opens the crate's sheet: the deck to see what is on, the crate to flip through the rest
+  const atDeck = plot.at(DRESSER.x, Y, DRESSER.z + 0.85);
+  const atCrate = plot.at(CRATE.x, Y, CRATE.z + 0.8);
+  plot.usables.push(
+    {
+      level: terrace,
+      anchor: plot.at(DRESSER.x, Y + 1.75, DRESSER.z),
+      stand: atDeck,
+      radius: 0.85,
+      target: hifi,
+      label: () => 'See what’s playing',
+      use: (ui) => ui.records(),
+    },
+    {
+      level: terrace,
+      anchor: plot.at(CRATE.x, Y + 1.25, CRATE.z),
+      stand: atCrate,
+      radius: 0.8,
+      target: crated,
+      label: () => 'Flip through the records',
+      use: (ui) => ui.records(),
+    },
+  );
 
   // ------------------------------------------------------------ the seat
   // a chair turned towards the music, and a lantern on the table beside it

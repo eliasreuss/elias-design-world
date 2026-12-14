@@ -33,6 +33,15 @@ export class Interactions {
   private readonly floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   private readonly projected = new THREE.Vector3();
   private readonly choiceEl = document.getElementById('choice')!;
+  /** The corner of a speech card that says there is more: built once, put in only when it is true. */
+  private readonly more = (() => {
+    const span = document.createElement('span');
+    span.className = 'speech-more';
+    span.setAttribute('aria-hidden', 'true');
+    span.innerHTML =
+      '<svg class="speech-arrow" viewBox="0 0 10 10" width="10" height="10"><path d="M1.5 3.2h7L5 7.6z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"/></svg><span class="speech-key">E</span>';
+    return span;
+  })();
   private current: Usable | null = null;
   /** An open `Ui.choose`: where its arrows hang, what it asks, and the ways on. */
   private choice: { from: THREE.Vector3; prompt: string; options: Choice[] } | null = null;
@@ -47,13 +56,18 @@ export class Interactions {
     private readonly player: Player,
     private readonly camera: THREE.Camera,
     private readonly canvas: HTMLCanvasElement,
+    sheets: { records: () => void },
   ) {
     this.items = world.usables;
     this.ui = {
       player,
       open: (panel) => this.open(panel),
-      say: (from, text) => this.say(from, text),
+      say: (from, text, more) => this.say(from, text, more),
       choose: (from, prompt, options) => this.choose(from, prompt, options),
+      records: () => {
+        this.hush();
+        sheets.records();
+      },
     };
 
     window.addEventListener('keydown', (e) => {
@@ -164,8 +178,11 @@ export class Interactions {
     else this.canvas.focus({ preventScroll: true });
   }
 
-  private say(from: THREE.Vector3, text: string): void {
-    this.speech.textContent = text;
+  private say(from: THREE.Vector3, text: string, more = false): void {
+    this.speech.replaceChildren(text);
+    // another line to come: an arrow, and the key that brings it (the E prompt itself steps aside while they speak)
+    if (more) this.speech.append(this.more);
+    this.speech.classList.toggle('more', more);
     this.speech.classList.remove('on');
     // restart the little entrance when one line follows another
     void this.speech.offsetWidth;
